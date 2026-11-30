@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [2.4.4](https://github.com/buka-ltd/npm.nestjs-config/compare/v2.4.3...v2.4.4) (2026-11-30)
+
+
+### Bug Fixes
+
+* 配置值内部的对象键不再被驼峰化 ([f1e6af1](https://github.com/buka-ltd/npm.nestjs-config/commit/f1e6af105e2ae16156429711fab519a80c044795))
+
 ## [2.4.3](https://github.com/buka-ltd/npm.nestjs-config/compare/v2.4.2...v2.4.3) (2026-05-17)
 
 
