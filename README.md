@@ -244,6 +244,8 @@ export class AppConfig {
 
 Environment variables: `DATABASE__HOST=localhost`, `DATABASE__PASSWORD=secret`
 
+> Naming normalization applies to configuration **path keys** only: `DATABASE__HOST` is matched as `database.host`, `FIXED_OTPS` as `fixedOtps`. Object keys **inside configuration values** are data, not paths, and are preserved as-is — e.g. a map key like `+8613800138000` stays `+8613800138000`.
+
 ### Configuration Prefix
 
 Use `@Configuration(prefix)` to add a prefix to all properties:

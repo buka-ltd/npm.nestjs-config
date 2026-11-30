@@ -1,6 +1,4 @@
-import objectPath from 'object-path'
 import { toCamelCase } from './utils/to-camel-case.js'
-import { objectKeysToCamelCase } from './utils/object-keys-to-camel-case.js'
 import { deepMergeAll } from './utils/deep-merge-all.js'
 import { RuntimeConfig } from './runtime-config.js'
 import { ConfigLoader, LoadRawConfigFnOptions } from './types/index.js'
@@ -11,7 +9,19 @@ import { ConfigLoader, LoadRawConfigFnOptions } from './types/index.js'
 interface ConfigFragment {
   loader: ConfigLoader
   rawData: Record<string, any>
-  normalizedData: Record<string, any>
+}
+
+/**
+ * 在对象中查找与路径段等价的键
+ *
+ * 先精确匹配原键，再按驼峰等价匹配（如 FIXED_OTPS ↔ fixedOtps）。
+ * 只用于查询，不修改数据。
+ */
+function findKey(target: Record<string, any>, segment: string): string | undefined {
+  if (Object.prototype.hasOwnProperty.call(target, segment)) return segment
+
+  const expected = toCamelCase(segment)
+  return Object.keys(target).find((key) => toCamelCase(key) === expected)
 }
 
 /**
@@ -34,11 +44,26 @@ export class MergedConfig {
 
   /**
    * 根据路径查询配置值
+   *
+   * 逐段匹配时按驼峰等价查找键，因此 `FIXED_OTPS` 与 `fixedOtps` 都能命中；
+   * 配置值内部的对象键保持原样，不会被改写。
    * @param path - 配置路径，支持点分隔的嵌套路径
    * @returns 配置值
    */
   path(path: string): any {
-    return objectPath.get(this.data, toCamelCase(path))
+    const segments = path.split('.')
+    let current: any = this.data
+
+    for (const segment of segments) {
+      if (current === null || typeof current !== 'object') return undefined
+
+      const key = findKey(current, segment)
+      if (key === undefined) return undefined
+
+      current = current[key]
+    }
+
+    return current
   }
 
   /**
@@ -48,14 +73,15 @@ export class MergedConfig {
    */
   extract(scope: string): MergedConfig {
     if (!scope) return new MergedConfig(this.data)
-    const scopedData = this.data[scope] || {}
-    return new MergedConfig(scopedData)
+
+    const key = findKey(this.data, scope)
+    return new MergedConfig(key === undefined ? {} : this.data[key])
   }
 }
 
 /**
  * 原始配置注册表（静态类）
- * 全局管理所有 loader 的配置片段
+ * 全局管理各 loader 的配置片段
  */
 export class RawConfigRegistry {
   /**
@@ -124,12 +150,12 @@ export class RawConfigRegistry {
   static read(rc?: RuntimeConfig): MergedConfig {
     const targetLoaders = rc ? rc.loaders : Array.from(this.fragments.keys())
 
-    const normalizedDataList = targetLoaders
+    const rawDataList = targetLoaders
       .map((loader) => this.fragments.get(loader))
       .filter((fragment): fragment is ConfigFragment => fragment !== undefined)
-      .map((fragment) => fragment.normalizedData)
+      .map((fragment) => fragment.rawData)
 
-    const mergedData = deepMergeAll(normalizedDataList)
+    const mergedData = deepMergeAll(rawDataList)
     return new MergedConfig(mergedData)
   }
 
@@ -138,12 +164,10 @@ export class RawConfigRegistry {
    */
   private static async reloadFragment(loader: ConfigLoader): Promise<void> {
     const rawData = await loader.load(this.runtimeConfigOptions)
-    const normalizedData = objectKeysToCamelCase(rawData)
 
     this.fragments.set(loader, {
       loader,
       rawData,
-      normalizedData,
     })
   }
 }
