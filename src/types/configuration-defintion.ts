@@ -46,4 +46,15 @@ export interface ConfigurationProperty {
    * If not specified, uses the property key as the path
    */
   bind?: string
+
+  /**
+   * Whether to keep object keys inside the configuration value as-is
+   *
+   * By default, object keys inside the bound value are normalized to camelCase
+   * (e.g. `{ PUBLIC: url }` → `{ public: url }`), consistent with config paths.
+   * Set to `true` when the object keys are data rather than config keys,
+   * such as a map keyed by phone numbers.
+   * @default false
+   */
+  preserveKeys?: boolean
 }

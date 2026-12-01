@@ -3,6 +3,7 @@ export type { ConfigModuleOptions } from './types/config-module-options.js'
 export { RuntimeConfig as ConfigOption } from './runtime-config.js'
 
 export { ConfigKey } from './decorators/config-key.decorator.js'
+export type { ConfigKeyOptions } from './decorators/config-key.decorator.js'
 export { ConfigName } from './decorators/config-name.decorator.js'
 export { Configuration } from './decorators/configuration.decorator.js'
 export { StaticConfig } from './decorators/static-config.decorator.js'

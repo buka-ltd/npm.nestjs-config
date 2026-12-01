@@ -244,7 +244,7 @@ export class AppConfig {
 
 Environment variables: `DATABASE__HOST=localhost`, `DATABASE__PASSWORD=secret`
 
-> Naming normalization applies to configuration **path keys** only: `DATABASE__HOST` is matched as `database.host`, `FIXED_OTPS` as `fixedOtps`. Object keys **inside configuration values** are data, not paths, and are preserved as-is — e.g. a map key like `+8613800138000` stays `+8613800138000`.
+> Naming normalization applies to configuration **path keys** and, by default, to object keys **inside configuration values**: `ENDPOINTS__PUBLIC` binds to `endpoints.public`. When a value's keys are data rather than config keys — e.g. a map keyed by phone numbers — declare `@ConfigKey({ preserveKeys: true })` to keep them as-is.
 
 ### Configuration Prefix
 
@@ -285,6 +285,25 @@ export class MysqlConfig {
 
 > [!NOTE]
 > `@ConfigKey(name)` overwrites the prefix from `@Configuration(prefix)`
+
+The first argument can also be an options object:
+
+```typescript
+import { ConfigKey } from "@buka/nestjs-config";
+
+@Configuration("sms_otp")
+export class SmsOtpConfig {
+  // Object keys are data here (phone number → verification code),
+  // so they are kept as-is instead of being camelCased.
+  @ConfigKey({ preserveKeys: true })
+  fixedOtps: Record<string, string>; // SMS_OTP__FIXED_OTPS='{"+8613800138000":"246810"}'
+}
+```
+
+| Option | Default | Description |
+| --- | --- | --- |
+| `key` | property name | Config path to bind; overrides the `@Configuration(prefix)` |
+| `preserveKeys` | `false` | Keep object keys inside the bound value as-is. By default they are normalized to camelCase, e.g. `{ PUBLIC: url }` → `{ public: url }` |
 
 ### Preload Config (Outside NestJS)
 

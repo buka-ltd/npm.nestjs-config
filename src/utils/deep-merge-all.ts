@@ -1,5 +1,6 @@
 /* eslint-disable @typescript-eslint/no-empty-object-type */
 
+import { isPlainObject } from './is-plain-object.js'
 import { toCamelCase } from './to-camel-case.js'
 
 
@@ -27,13 +28,6 @@ type DeepMergeAll<T extends any[]>
     : {}
 
 /**
- * 判断是否为可合并的普通对象
- */
-function isPlainObject(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
-}
-
-/**
  * 把任意对象转为可枚举的键值记录
  */
 function toRecord(value: object): Record<string, unknown> {
@@ -45,7 +39,7 @@ function toRecord(value: object): Record<string, unknown> {
  *
  * 键按驼峰等价匹配（如 `SMS_OTP` 与 `smsOtp` 视为同一个键），
  * 因此不同 loader 使用不同命名风格时仍能合并到同一配置项。
- * 值对象内部的键只参与合并、不改写：同一来源的 map 键保持原样。
+ * 合并阶段不改写值对象内部的键名，绑定配置属性时再按字段语义规范化。
  */
 function mergeCamelCaseKeys(
   target: Record<string, unknown>,

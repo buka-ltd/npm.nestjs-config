@@ -9,6 +9,7 @@ import { RESET_COLOR } from './constants.js'
 import { inspect } from 'util'
 import { MergedConfig } from './raw-config-registry.js'
 import { logger } from './utils/logger.js'
+import { objectKeysToCamelCase } from './utils/object-keys-to-camel-case.js'
 
 
 export class ConfigurationFactory {
@@ -29,6 +30,18 @@ export class ConfigurationFactory {
     for (const key of Object.keys(source)) {
       target[key] = source[key]
     }
+  }
+
+
+  /**
+   * 规范化绑定到属性的配置值
+   *
+   * 值内部的对象键默认按驼峰规范化，与配置路径的命名处理保持一致；
+   * 属性声明 preserveKeys 时原样保留，因为其键是数据（如手机号 → 验证码的映射）。
+   */
+  private static resolveValue(value: any, property: ConfigurationProperty): any {
+    if (value === undefined || property.preserveKeys) return value
+    return objectKeysToCamelCase(value)
   }
 
 
@@ -71,9 +84,9 @@ export class ConfigurationFactory {
         : { exclude: false, propertyKey }
 
       if (property.bind) {
-        set(propertyKey, raw.path(property.bind))
+        set(propertyKey, ConfigurationFactory.resolveValue(raw.path(property.bind), property))
       } else if (scopedRaw && typeof property.propertyKey === 'string') {
-        set(propertyKey, scopedRaw.path(property.propertyKey))
+        set(propertyKey, ConfigurationFactory.resolveValue(scopedRaw.path(property.propertyKey), property))
       }
     }
 
