@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [2.4.5](https://github.com/buka-ltd/npm.nestjs-config/compare/v2.4.4...v2.4.5) (2026-12-01)
+
+
+### Bug Fixes
+
+* 恢复配置值内部键的规范化并支持保留键名 ([afc0ace](https://github.com/buka-ltd/npm.nestjs-config/commit/afc0ace59c221051d528b16902dd16368f9cb091))
+
 ## [2.4.4](https://github.com/buka-ltd/npm.nestjs-config/compare/v2.4.3...v2.4.4) (2026-11-30)
 
 
